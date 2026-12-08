@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://recessstudio.github.io/zombie5/sitemap.xml
