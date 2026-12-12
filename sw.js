@@ -1,7 +1,9 @@
-// 오프라인에서도 켜지도록 게임 파일을 폰에 저장해 두는 작은 일꾼
-const CACHE='zombie5-v28';
-const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./privacy.html'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting();});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp)).catch(()=>{});return r;}).catch(()=>caches.match(e.request)));});
+// 인터넷이 되면 항상 최신판, 안 되면 저장해 둔 것을 보여 줘요
+const C='zs5-v1';
+self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{
+  const r=e.request;
+  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+  e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(C).then(k=>k.put(r,c)).catch(()=>{});return res;}).catch(()=>caches.match(r)));
+});
